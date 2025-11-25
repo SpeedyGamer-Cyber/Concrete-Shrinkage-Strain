@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Shrinkage Strain — Eurocode 2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="styles.css" />
+  <!-- Chart.js (v4) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <!-- Replaced brand-icon with LR logo image -->
+      <img
+        class="brand-logo"
+        src="LR.png"
+        alt="Lloyd's Register"
+        width="44"
+        height="44"
+        decoding="async"
+      />
+      <div>
+        <h1>Shrinkage Strain Calculator</h1>
+        <p class="subtitle">EN 1992‑1‑1 2004 §3.1.4 &amp; Annex B (Draft)</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- Inputs -->
+    <section class="card">
+      <h2>Inputs</h2>
+      <form id="inputForm" class="grid">
+        <div class="field">
+          <label for="fck">Concrete strength f<sub>ck</sub> (MPa)</label>
+          <input type="number" id="fck" placeholder="e.g. 30" min="8" step="1" required />
+        </div>
+        <div class="field">
+          <label for="RH">Ambient relative humidity RH (%)</label>
+          <input type="number" id="RH" placeholder="e.g. 60" min="20" max="100" step="1" required />
+        </div>
+        <div class="field">
+          <label for="Ac">Concrete area A<sub>c</sub> (mm²)</label>
+          <input type="number" id="Ac" placeholder="e.g. 300000" min="1" step="1" required />
+        </div>
+        <div class="field">
+          <label for="u">Perimeter exposed u (mm)</label>
+          <input type="number" id="u" placeholder="e.g. 2000" min="1" step="1" required />
+        </div>
+        <div class="field">
+          <label for="ts">Days of curing t<sub>s</sub> (days)</label>
+          <input type="number" id="ts" placeholder="e.g. 7" min="0" step="1" required />
+        </div>
+        <div class="field">
+          <label for="tEnd">Evaluate/plot up to t (days)</label>
+          <input type="number" id="tEnd" placeholder="e.g. 365" min="1" step="1" required />
+        </div>
+        <div class="field">
+          <label for="stepDays">Time step (days)</label>
+          <input type="number" id="stepDays" placeholder="e.g. 1" min="1" step="1" value="1" />
+        </div>
+        <fieldset class="field cement">
+          <legend>Cement class (EN 1992‑1‑1 §3.1.2(6))</legend>
+          <label><input type="radio" name="cementClass" value="S" /> S (slow)</label>
+          <label><input type="radio" name="cementClass" value="N" checked /> N (normal)</label>
+          <label><input type="radio" name="cementClass" value="R" /> R (rapid)</label>
+        </fieldset>
+        <div class="actions">
+          <button type="button" id="btnCalc" class="btn primary">Compute &amp; Plot</button>
+          <button type="button" id="btnCSV" class="btn">Download CSV</button>
+          <button type="reset" id="btnReset" class="btn ghost">Reset</button>
+        </div>
+      </form>
+      <p class="help">
+        <strong>Units:</strong> MPa, %, mm, mm², days. Time‑dependent functions per EC2; RH range 20–100 % recommended.
+      </p>
+    </section>
+
+    <!-- Results -->
+    <section class="card">
+      <h2>Results at t (summary)</h2>
+      <div id="results" class="results">
+        <div class="placeholder">Enter inputs and click <em>Compute</em>.</div>
+      </div>
+
+      <!-- Detailed calculations -->
+      <details id="calcDetailsWrap" class="calc-details">
+        <summary>Detailed calculations (click to expand)</summary>
+        <div id="calcDetails" class="calc"></div>
+      </details>
+    </section>
+
+    <!-- Plot BELOW results -->
+    <section class="card">
+      <h2>Shrinkage vs time</h2>
+      <div class="chart-wrap">
+        <canvas id="shrinkageChart"></canvas>
+      </div>
+      <p class="legend-note">Plotted strains in microstrain (με). Total = drying + autogenous.</p>
+    </section>
+
+    <!-- Notes -->
+    <section class="card muted">
+      <h3>Notes &amp; References</h3>
+      <ul>
+        <li>Total shrinkage: ε<sub>cs</sub>(t) = ε<sub>cd</sub>(t) + ε<sub>ca</sub>(t).</li>
+        <li>Notional size \(h_0 = \dfrac{2A_c}{u}\).</li>
+        <li>Drying: ε<sub>cd</sub>(t) = β<sub>ds</sub>(t,t<sub>s</sub>)·k<sub>h</sub>·ε<sub>cd,0</sub>, with
+          \(β_{ds} = \dfrac{t-t_s}{(t-t_s)+0.04\,h_0^{3/2}}\) (t,t<sub>s</sub> in days; h<sub>0</sub> in mm).</li>
+        <li>Nominal drying shrinkage:
+          ε<sub>cd,0</sub> = 0.85·[220+110·α<sub>ds1</sub>]·exp(−α<sub>ds2</sub>·f<sub>cm</sub>/10)·α<sub>RH</sub>·10⁻⁶, f<sub>cm</sub>=f<sub>ck</sub>+8.</li>
+        <li>Autogenous: ε<sub>ca</sub>(t) = β<sub>as</sub>(t)·ε<sub>ca,∞</sub>, with β<sub>as</sub>(t)=1−exp(−0.2√t) and
+          ε<sub>ca,∞</sub>=2.5·(f<sub>ck</sub>−10)·10⁻⁶.</li>
+      </ul>
+      <p class="disclaimer">For design, verify parameters and any National Annex modifications. This tool is for engineering guidance.</p>
+    </section>
+
+  </main>
+
+  <footer class="app-footer">
+    <small>© OFFSHORE FIXED STRUCTURES 2025 — EC2 2004 Shrinkage Tool</small>
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
