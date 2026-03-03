@@ -81,6 +81,28 @@ h1{ font-size:22px; margin:0; }
 
 .help{ color:var(--muted); margin:8px 2px 6px; }
 
+/* Inline form error box (shown under inputs, above buttons) */
+.form-errors{
+  grid-column: 1 / -1;              /* span full width of the grid */
+  border: 1px solid #fecaca;
+  background: #fff1f2;
+  color: #991b1b;
+  border-radius: 10px;
+  padding: 10px 12px;
+  line-height: 1.35;
+  font-weight: 600;
+}
+
+.form-errors ul{
+  margin: 0;
+  padding-left: 18px;
+  font-weight: 600;
+}
+
+.form-errors li{
+  margin: 4px 0;
+}
+
 .results{
   display:grid; grid-template-columns: repeat(2, minmax(240px, 1fr)); gap:10px;
 }
@@ -101,6 +123,19 @@ h1{ font-size:22px; margin:0; }
   padding:10px; display:block; overflow:auto; white-space:pre-wrap;
 }
 
+/* Larger font size specifically for Detailed Calculations */
+#calcDetails {
+  font-size: 20px;      /* increase to any size: 16, 17, 18px */
+  line-height: 1.55;
+}
+
+/* Ensure <pre><code> content also increases */
+#calcDetails pre,
+#calcDetails code {
+  font-size: 20px;
+  line-height: 1.55;
+}
+
 .chart-wrap{
   width:100%;
   height:360px;            /* Ensures the canvas has real height */
@@ -116,4 +151,15 @@ h1{ font-size:22px; margin:0; }
 .app-footer{
   max-width:1180px; margin:0 auto 24px; padding:0 20px;
   color:var(--muted); display:flex; 
+}
+
+
+* Larger footer font */
+.app-footer {
+  font-size: 15px;        /* change to any size you prefer */
+  line-height: 1.4;
+}
+
+.app-footer small {
+  font-size: inherit;     /* ensures footer uses full size */
 }

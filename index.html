@@ -24,8 +24,8 @@
         decoding="async"
       />
       <div>
-        <h1>Shrinkage Strain Calculator</h1>
-        <p class="subtitle">EN 1992‑1‑1 2004 §3.1.4 &amp; Annex B (Draft)</p>
+        <h1>Shrinkage Strain Calculator : Rev-1</h1>
+        <p class="subtitle">EN 1992‑1‑1 2004 §3.1.4 &amp; Annex B</p>
       </div>
     </div>
   </header>
@@ -70,8 +70,11 @@
           <label><input type="radio" name="cementClass" value="N" checked /> N (normal)</label>
           <label><input type="radio" name="cementClass" value="R" /> R (rapid)</label>
         </fieldset>
+        <!-- Inline validation errors (shown above the buttons) -->
+        <div id="formErrors" class="form-errors" aria-live="polite" role="status" hidden></div>
+
         <div class="actions">
-          <button type="button" id="btnCalc" class="btn primary">Compute &amp; Plot</button>
+          <button type="button" id="btnCalc" class="btn primary">Compute & Plot</button>
           <button type="button" id="btnCSV" class="btn">Download CSV</button>
           <button type="reset" id="btnReset" class="btn ghost">Reset</button>
         </div>
@@ -103,27 +106,11 @@
       </div>
       <p class="legend-note">Plotted strains in microstrain (με). Total = drying + autogenous.</p>
     </section>
-
-    <!-- Notes -->
-    <section class="card muted">
-      <h3>Notes &amp; References</h3>
-      <ul>
-        <li>Total shrinkage: ε<sub>cs</sub>(t) = ε<sub>cd</sub>(t) + ε<sub>ca</sub>(t).</li>
-        <li>Notional size \(h_0 = \dfrac{2A_c}{u}\).</li>
-        <li>Drying: ε<sub>cd</sub>(t) = β<sub>ds</sub>(t,t<sub>s</sub>)·k<sub>h</sub>·ε<sub>cd,0</sub>, with
-          \(β_{ds} = \dfrac{t-t_s}{(t-t_s)+0.04\,h_0^{3/2}}\) (t,t<sub>s</sub> in days; h<sub>0</sub> in mm).</li>
-        <li>Nominal drying shrinkage:
-          ε<sub>cd,0</sub> = 0.85·[220+110·α<sub>ds1</sub>]·exp(−α<sub>ds2</sub>·f<sub>cm</sub>/10)·α<sub>RH</sub>·10⁻⁶, f<sub>cm</sub>=f<sub>ck</sub>+8.</li>
-        <li>Autogenous: ε<sub>ca</sub>(t) = β<sub>as</sub>(t)·ε<sub>ca,∞</sub>, with β<sub>as</sub>(t)=1−exp(−0.2√t) and
-          ε<sub>ca,∞</sub>=2.5·(f<sub>ck</sub>−10)·10⁻⁶.</li>
-      </ul>
-      <p class="disclaimer">For design, verify parameters and any National Annex modifications. This tool is for engineering guidance.</p>
-    </section>
-
+                                                        
   </main>
 
   <footer class="app-footer">
-    <small>© OFFSHORE FIXED STRUCTURES 2025 — EC2 2004 Shrinkage Tool</small>
+    <small>© OFFSHORE FIXED STRUCTURES 2025 — EC2 2004 Shrinkage Strain Calculator</small>
   </footer>
 
   <script src="app.js" defer></script>

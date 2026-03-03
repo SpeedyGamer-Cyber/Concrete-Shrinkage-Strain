@@ -1,5 +1,24 @@
 const state = { chart: null };
 
+function showFormErrors(errors){
+  const box = document.getElementById('formErrors');
+  if (!box) return;
+
+  box.innerHTML = `
+    <ul>
+      ${errors.map(e => `<li>${e}</li>`).join('')}
+    </ul>
+  `;
+  box.hidden = errors.length === 0;
+}
+
+function clearFormErrors(){
+  const box = document.getElementById('formErrors');
+  if (!box) return;
+  box.innerHTML = '';
+  box.hidden = true;
+}
+
 function getCementParams(code) {
   switch (code) {
     case 'S': return { ads1: 3, ads2: 0.13 };
@@ -23,10 +42,10 @@ function computeAtAge(params, t) {
   const kh  = khFromH0(h0);
 
   // Relative humidity factor used within eps_cd0
-  const alphaRH = 1.55 * (1 - Math.pow(RH / 100, 3));
+  const betaRH = 1.55 * (1 - Math.pow(RH / 100, 3));
 
   // Nominal drying shrinkage (t→∞)
-  const eps_cd0 = 0.85 * ((220 + 110 * ads1) * Math.exp(-ads2 * (fcm / 10))) * alphaRH * 1e-6;
+  const eps_cd0 = 0.85 * ((220 + 110 * ads1) * Math.exp(-ads2 * (fcm / 10))) * betaRH * 1e-6;
 
   // Drying development beta_ds(t,ts)
   const td = Math.max(0, t - ts);
@@ -42,7 +61,7 @@ function computeAtAge(params, t) {
   const eps_cs_t = eps_cd_t + eps_ca_t;
 
   return {
-    fcm, h0, kh, alphaRH,
+    fcm, h0, kh, betaRH,
     eps_cd0, beta_ds, eps_cd_t,
     eps_ca_inf, beta_as, eps_ca_t,
     eps_cs_t
@@ -60,7 +79,7 @@ function validateInputs() {
   const cement = document.querySelector('input[name="cementClass"]:checked')?.value || 'N';
 
   const errors = [];
-  if (!isFinite(fck) || fck < 8) errors.push('Provide fck (≥8 MPa).');
+  if (!isFinite(fck) || fck < 8 || fck  > 100) errors.push('fck should be 8–100 MPa.');
   if (!isFinite(RH) || RH < 20 || RH > 100) errors.push('RH should be 20–100%.');
   if (!isFinite(Ac) || Ac <= 0) errors.push('Ac must be > 0.');
   if (!isFinite(u) || u <= 0) errors.push('u must be > 0.');
@@ -113,11 +132,11 @@ function renderCalcDetails(params, atEnd, tEnd){
   lines.push(`  f_cm = f_ck + 8 = ${fck} + 8 = ${atEnd.fcm} MPa`);
   lines.push(`  h_0 = 2 A_c / u = 2*${Ac}/${u} = ${fmtNum(atEnd.h0,3)} mm`);
   lines.push(`  Cement params: α_ds1 = ${c.ads1}, α_ds2 = ${c.ads2}`);
-  lines.push(`\nHumidity factor (α_RH):`);
-  lines.push(`  α_RH = 1.55 * (1 - (RH/100)^3) = 1.55*(1 - (${RH}/100)^3) = ${fmtNum(atEnd.alphaRH,5)}`);
+  lines.push(`\nHumidity factor (β_RH):`);
+  lines.push(`  β_RH = 1.55 * (1 - (RH/100)^3) = 1.55*(1 - (${RH}/100)^3) = ${fmtNum(atEnd.betaRH,5)}`);
   lines.push(`\nNominal drying shrinkage (ε_cd,0):`);
-  lines.push(`  ε_cd,0 = 0.85 * [220 + 110*α_ds1] * exp(-α_ds2*f_cm/10) * α_RH * 1e-6`);
-  lines.push(`         = 0.85 * [220 + 110*${c.ads1}] * exp(-${c.ads2}*${atEnd.fcm}/10) * ${fmtNum(atEnd.alphaRH,5)} * 1e-6`);
+  lines.push(`  ε_cd,0 = 0.85 * [220 + 110*α_ds1] * exp(-α_ds2*f_cm/10) * β_RH * 1e-6`);
+  lines.push(`         = 0.85 * [220 + 110*${c.ads1}] * exp(-${c.ads2}*${atEnd.fcm}/10) * ${fmtNum(atEnd.betaRH,5)} * 1e-6`);
   lines.push(`         = ${fmtExp(atEnd.eps_cd0)}  (${fmtMicro(atEnd.eps_cd0)})`);
   lines.push(`\nDrying time function (β_ds):`);
   const td = Math.max(0, tEnd - ts);
@@ -262,16 +281,32 @@ function downloadCSV(series) {
 
 document.getElementById('btnCalc').addEventListener('click', () => {
   const { ok, errors, values } = validateInputs();
-  if (!ok) { alert(errors.join('\n')); return; }
+
+  if (!ok) {
+    showFormErrors(errors);
+
+    // Optional usability: scroll errors into view
+    document.getElementById('formErrors')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    return;
+  }
+
+  clearFormErrors();
   const series = buildSeries(values);
   drawChart(series);
   document.getElementById('btnCSV').onclick = () => downloadCSV(series);
 });
 
 document.getElementById('btnReset').addEventListener('click', () => {
+  clearFormErrors();
+
   document.getElementById('results').innerHTML =
     '<div class="placeholder">Enter inputs and click <em>Compute</em>.</div>';
   document.getElementById('calcDetails').innerHTML = '';
   document.getElementById('calcDetailsWrap').open = false;
   if (state.chart) { state.chart.destroy(); state.chart = null; }
+});
+
+// Clear inline errors as soon as the user edits any input
+document.getElementById('inputForm').addEventListener('input', () => {
+  clearFormErrors();
 });
